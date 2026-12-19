@@ -13,11 +13,15 @@ if [ ! -f "$INIT_MARKER" ]; then
   # Ensure the database path exists for DATABASE_PATH=/share/db/database.sql.
   if [ ! -f "$DB_FILE" ]; then
     touch "$DB_FILE"
-    exec flask --app todo-app init-db
+    
   fi
 
   touch "$INIT_MARKER"
 fi
+
+echo "Running init-db"
+flask --app todo-app init-db
+echo "Ran init-db succesfully"
 
 exec gunicorn \
   --workers 1 \

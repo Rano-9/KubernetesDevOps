@@ -12,8 +12,8 @@ SHARE_DIR = "/share"
 
 def create_app(*args, **kwargs):
     app = Flask(__name__)
-    from .db import db
-    db.init_app(app)
+    from .db import postgres
+    postgres.init_app(app)
 
     scheduler = BackgroundScheduler()
 
@@ -36,20 +36,18 @@ def create_app(*args, **kwargs):
 
     @app.route("/todos", methods=["GET", "POST"])
     def get_todos():
-        conn = db.get_db()
-        if request.method == "POST":
-            form = request.form
-            todo = form.get("todo")
-            if todo:
-                conn.execute(
-                    'INSERT INTO Todos (todo) VALUES (?)',
-                    (todo,)
-                )
-                conn.commit()
-        todos = conn.execute(
-            'SELECT id, todo FROM Todos'
-        ).fetchall()
-        rows = [dict(row) for row in todos]
+        conn = postgres.get_db()
+        with conn.cursor() as curr:
+            if request.method == "POST":
+                todo = request.form.get("todo")
+                if todo:
+                    curr.execute(
+                        'INSERT INTO Todos (todo) VALUES (%s)',
+                        (todo,)
+                    )
+                    conn.commit()
+            curr.execute('SELECT id, todo FROM Todos')
+            rows = [dict(row) for row in curr.fetchall()]
         return (json.dumps(rows, indent=2), 200)
 
     @app.route("/share/<path:filename>")
