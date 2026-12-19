@@ -13,6 +13,23 @@ spec:
       labels:
         app: ping-pong-app
     spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGHOST
+              value: postgres-svc
+            - name: PGUSER
+              value: postgres
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h $PGHOST -U $PGUSER; do
+                echo "Waiting for postgres to start..."
+                sleep 2
+              done
       containers:
         - name: ping-pong-app
           image: ping-pong-app:latest
@@ -29,3 +46,15 @@ spec:
             value: "3001"
           - name: LOG_PATH
             value: "/share/log.txt"
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-keys
+                key: POSTGRES_PASSWORD
+          - name: PGUSER
+            value: postgres
+          - name: PGHOST
+            value: postgres-svc
+          - name: PGDATABASE
+            value: PING-PONG-DB
+          

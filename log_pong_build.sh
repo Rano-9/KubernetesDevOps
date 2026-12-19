@@ -27,23 +27,6 @@ kubectl patch pvc "$TARGET_PVC" -p '{"metadata":{"finalizers":null}}' 2>/dev/nul
 kubectl delete -f "$LOG_MANIFESTS_DIR" --ignore-not-found=true
 kubectl delete -f "$PONG_MANIFESTS_DIR" --ignore-not-found=true
 
-echo "[5/6] Releasing PVC binding from PV: $PV_NAME"
-echo "Deleting non-target PVCs (keeping: $TARGET_PVC)"
-mapfile -t pvc_names < <(kubectl get pvc --request-timeout='10s' -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null || true)
-for pvc_name in "${pvc_names[@]}"; do
-	[[ -z "$pvc_name" ]] && continue
-	if [[ "$pvc_name" != "$TARGET_PVC" ]]; then
-		kubectl delete pvc "$pvc_name" --ignore-not-found=true --wait=false
-        kubectl patch pvc "$pvc_name" -p '{"metadata":{"finalizers":null}}'
-	fi
-done
-
-if kubectl get pv "$PV_NAME" >/dev/null 2>&1; then
-	kubectl patch pv "$PV_NAME" --type merge -p '{"spec":{"claimRef":null}}'
-else
-	echo "PersistentVolume $PV_NAME not found, skipping patch"
-fi
-
 echo "[6/6] Applying Kubernetes manifests from $LOG_MANIFESTS_DIR and $PONG_MANIFESTS_DIR"
 kubectl apply -f "$LOG_MANIFESTS_DIR"
 kubectl apply -f "$PONG_MANIFESTS_DIR"

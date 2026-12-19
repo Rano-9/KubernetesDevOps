@@ -1,5 +1,7 @@
 .venv
 .vscode
+/.*
+!/.gitignore
 debug
 __pycache__
 node_modules
