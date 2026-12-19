@@ -13,8 +13,9 @@ try {
   if (err.code == "42P01") {
     try {
       await client.query('CREATE TABLE Counters ( counter integer )')
-      data = await client.query('INSERT INTO Counters(counter) VALUES(0)')
+      await client.query('INSERT INTO Counters(counter) VALUES(0)')
       console.log("Created new table")
+      data = await client.query("SELECT counter FROM Counters")
     }
     catch (err: any) {
       console.log(err)
@@ -28,10 +29,10 @@ try {
 }
 console.log(data?.rows)
 if (data?.rows) {
-  count = data.rows[0].counter
-  console.log(count)
+  count = data.rows.at(-1).counter
 }
-
+console.log("LOADED COUNTER NUMBER")
+console.log(count)
 const updateCounter = (currentCounter: number) => {
   count = currentCounter + 1
   return count
@@ -45,18 +46,25 @@ const server = http.createServer(async (req, res) => {
     return
   }
   if (req.url === "/pingpong") {
-
-    const counter = updateCounter(count)
-
-    res.writeHead(200, { "Content-Type": "application/json" })
-    res.end(JSON.stringify({ message: `Pong ${counter}` }))
     const updater = new Client()
-    await updater.connect()
-    const query = 'INSERT INTO counters(counter) VALUES($1) RETURNING *'
-    const values = [String(counter)]
-    const aft = await updater.query(query, values)
-    await updater.end()
-    console.log(aft.rows[0])
+    try{
+      await updater.connect()
+      const counter = updateCounter(count)
+      const query = 'INSERT INTO counters(counter) VALUES($1) RETURNING *'
+      const values = [String(counter)]
+      const aft = await updater.query(query, values)
+      
+      res.writeHead(200, { "Content-Type": "application/json" })
+      res.end(JSON.stringify({ message: `Pong ${counter}` }))
+      console.log(aft.rows[0])
+    }
+    catch (err) {
+      console.log(err)
+    }
+    finally {
+      await updater.end()
+    }
+      
     return
   }
 
