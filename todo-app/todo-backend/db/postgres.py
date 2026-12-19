@@ -42,7 +42,20 @@ def init_db_command():
     init_db()
     click.echo('Initialized the database.')
 
+@click.command('flush-db')
+def flush_db_command():
+    """Clear the existing data and create new tables."""
+    db = get_db()
+    with db.cursor() as curr:
+        curr.execute('DROP TABLE todos')
+    init_db()
+    click.echo('Initialized the database.')
+
+
+
 
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+    app.cli.add_command(flush_db_command)
+

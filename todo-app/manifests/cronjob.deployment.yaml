@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: add-todo
+  namespace: project
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: add-todo
+            image: todo-cronjob:latest
+            imagePullPolicy: Never
+            env:
+              - name: TODO_API_URL
+                value: "http://todo-backend-svc.project.svc.cluster.local:2345/todos"
+          restartPolicy: Never # This time we'll run it only once

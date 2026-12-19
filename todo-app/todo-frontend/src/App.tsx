@@ -20,7 +20,6 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/todos`)
       if (!response.ok) throw new Error('Failed to fetch todos')
-      console.log(response)
       const data: Todo[] = await response.json()
       setTodos(data)
     } catch (error) {

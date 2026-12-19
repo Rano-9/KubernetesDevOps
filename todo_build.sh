@@ -13,17 +13,20 @@ TARGET_PVC="todo-claim"
 
 BACKEND_IMAGE="todo-backend:latest"
 FRONTEND_IMAGE="todo-frontend:latest"
+CRONJOB_IMAGE="todo-cronjob:latest"
 K3D_CLUSTER="${K3D_CLUSTER:-k3s-default}"
 
-echo "[1/6] Removing local Docker images: $BACKEND_IMAGE $FRONTEND_IMAGE"
-docker image rm -f "$BACKEND_IMAGE $FRONTEND_IMAGE" 2>/dev/null || true
+echo "[1/6] Removing local Docker images: $BACKEND_IMAGE $FRONTEND_IMAGE $CRONJOB_IMAGE"
+docker image rm -f "$BACKEND_IMAGE $FRONTEND_IMAGE $CRONJOB_IMAGE" 2>/dev/null || true
 
-echo "[2/6] Building local Docker images: $BACKEND_IMAGE $FRONTEND_IMAGE"
+echo "[2/6] Building local Docker images: $BACKEND_IMAGE $FRONTEND_IMAGE $CRONJOB_IMAGE"
 docker build -t "$BACKEND_IMAGE" -f "$DOCKERFILES_DIR/backend.Dockerfile" "$TODO_APP_DIR"
 docker build -t "$FRONTEND_IMAGE" -f "$DOCKERFILES_DIR/frontend.Dockerfile" "$TODO_APP_DIR"
+docker build -t "$CRONJOB_IMAGE" -f "$DOCKERFILES_DIR/cronjob.Dockerfile" "$TODO_APP_DIR"
+
 
 echo "[3/6] Importing image into k3d cluster: $K3D_CLUSTER"
-k3d image import "$BACKEND_IMAGE" "$FRONTEND_IMAGE" -c "$K3D_CLUSTER"
+k3d image import "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$CRONJOB_IMAGE" -c "$K3D_CLUSTER"
 
 echo "[4/6] Deleting Kubernetes manifests from $MANIFESTS_DIR"
 kubectl patch pvc "$TARGET_PVC" -p '{"metadata":{"finalizers":null}}' 2>/dev/null || true

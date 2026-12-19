@@ -2,7 +2,8 @@
 __pycache__/
 manifests/
 docker/
-todo-app/
+todo-backend/
+cronjob/
 */dist/
 */node_modules/
 entrypoint.sh
