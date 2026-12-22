@@ -37,15 +37,23 @@ def create_app(*args, **kwargs):
     @app.route("/todos", methods=["GET", "POST"])
     def get_todos():
         conn = postgres.get_db()
-        with conn.cursor() as curr:
-            if request.method == "POST":
-                todo = request.form.get("todo")
-                if todo:
+        if request.method == "POST":
+            print(f"POST request from {request.remote_addr}",flush=True)
+            todo = request.form.get("todo")
+            if todo:
+                if len(todo) > 140:
+                    print("ERROR: TODO longer than 140 characters",flush=True)
+                    print(f"ERROR: tried to add following TODO {str(todo)[:140]}")
+                    return ("TODO longer than 140 characters", 413)
+                with conn.cursor() as curr:
                     curr.execute(
                         'INSERT INTO Todos (todo) VALUES (%s)',
                         (todo,)
                     )
                     conn.commit()
+                print("Added todo")
+                print(str(todo))
+        with conn.cursor() as curr:
             curr.execute('SELECT id, todo FROM Todos')
             rows = [dict(row) for row in curr.fetchall()]
         return (json.dumps(rows, indent=2), 200)
