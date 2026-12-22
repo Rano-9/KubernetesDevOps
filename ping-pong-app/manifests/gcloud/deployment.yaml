@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-pong-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-pong-app
+  template:
+    metadata:
+      labels:
+        app: ping-pong-app
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      volumes:
+        - name: shared-image
+          persistentVolumeClaim:
+            claimName: ping-pong-claim
+      containers:
+        - name: ping-pong-app
+          image: r4n0/ping-pong-app:latest
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: shared-image
+              mountPath: "/share/"
+          env:
+          - name: PORT
+            value: "3001"
+          - name: LOG_PATH
+            value: "/share/log.txt"
+          

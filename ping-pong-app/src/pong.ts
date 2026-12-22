@@ -1,38 +1,54 @@
+import { readFile, writeFile } from "node:fs/promises"
 import http from "node:http"
 import { Client } from 'pg'
 
+export type LogEntry = {
+  timestamp: string[]
+  pongs?: number
+}
+
 const port = Number(process.env.PORT) || 3001
+const logPath = String(process.env.LOG_PATH) || null
 const client = new Client()
-await client.connect()
-let data = null
+let db = false
 let count = 0
 try {
-  data = await client.query("SELECT counter FROM Counters")
+  await client.connect()
+  db = true
+  let data = null
 
-} catch (err: any) {
-  if (err.code == "42P01") {
-    try {
-      await client.query('CREATE TABLE Counters ( counter integer )')
-      await client.query('INSERT INTO Counters(counter) VALUES(0)')
-      console.log("Created new table")
-      data = await client.query("SELECT counter FROM Counters")
+  try {
+    data = await client.query("SELECT counter FROM Counters")
+
+  } catch (err: any) {
+    if (err.code == "42P01") {
+      try {
+        await client.query('CREATE TABLE Counters ( counter integer )')
+        await client.query('INSERT INTO Counters(counter) VALUES(0)')
+        console.log("Created new table")
+        data = await client.query("SELECT counter FROM Counters")
+      }
+      catch (err: any) {
+        console.log(err)
+      }
     }
-    catch (err: any) {
+    else {
       console.log(err)
     }
+  } finally {
+    await client.end()
   }
-  else {
-    console.log(err)
+  console.log(data?.rows)
+  if (data?.rows) {
+    count = data.rows.at(-1).counter
   }
-} finally {
-  await client.end()
+  console.log("LOADED COUNTER NUMBER")
+  console.log(count)
 }
-console.log(data?.rows)
-if (data?.rows) {
-  count = data.rows.at(-1).counter
+catch (err) {
+  count = 0
 }
-console.log("LOADED COUNTER NUMBER")
-console.log(count)
+
 const updateCounter = (currentCounter: number) => {
   count = currentCounter + 1
   return count
@@ -40,32 +56,70 @@ const updateCounter = (currentCounter: number) => {
 
 const server = http.createServer(async (req, res) => {
 
+  console.log("CONNECTION HAPPENING")
   if (req.url === "/pings") {
     res.writeHead(200, { "Content-Type": "application/json" })
     res.end(JSON.stringify({ pongs: count }))
     return
   }
   if (req.url === "/pingpong") {
-    const updater = new Client()
-    try{
-      await updater.connect()
-      const counter = updateCounter(count)
-      const query = 'INSERT INTO counters(counter) VALUES($1) RETURNING *'
-      const values = [String(counter)]
-      const aft = await updater.query(query, values)
-      
-      res.writeHead(200, { "Content-Type": "application/json" })
-      res.end(JSON.stringify({ message: `Pong ${counter}` }))
-      console.log(aft.rows[0])
+    console.log("GETTING PINGPONG")
+    if (db) {
+      const updater = new Client()
+      try {
+        await updater.connect()
+        const counter = updateCounter(count)
+        const query = 'INSERT INTO counters(counter) VALUES($1) RETURNING *'
+        const values = [String(counter)]
+        const aft = await updater.query(query, values)
+
+        res.writeHead(200, { "Content-Type": "application/json" })
+        res.end(JSON.stringify({ message: `Pong ${counter}` }))
+        console.log(aft.rows[0])
+      }
+      catch (err) {
+        console.log(err)
+      }
+      finally {
+        await updater.end()
+      }
+
+      return
+    } else {
+      if (logPath) {
+        try {
+          const rawData = await readFile(logPath, "utf8")
+          const parsedData = JSON.parse(rawData) as Partial<LogEntry>
+          count = parsedData.pongs!
+          const counter = updateCounter(count)
+          const newData = {
+            pongs: counter,
+            timestamp: Array.isArray(parsedData.timestamp)
+              ? parsedData.timestamp.filter((entry): entry is string => typeof entry === "string")
+              : [],
+          } as LogEntry
+          await writeFile(logPath, JSON.stringify(newData), { encoding: "utf-8" })
+          res.writeHead(200, { "Content-Type": "application/json" })
+          res.end(JSON.stringify({ message: `Pong ${counter}` }))
+
+        } catch (error) {
+          const nodeError = error as NodeJS.ErrnoException
+
+          if (nodeError.code === "ENOENT") {
+
+            const defaultLog: LogEntry = { timestamp: [], pongs: 0 }
+
+            await writeFile(logPath, JSON.stringify(defaultLog), { encoding: "utf-8", flag: "wx" })
+            res.writeHead(200, { "Content-Type": "application/json" })
+            res.end(JSON.stringify({ message: `Pong ${0}` }))
+          }
+
+          console.log(error)
+          return { timestamp: [] }
+        }
+      }
+      return
     }
-    catch (err) {
-      console.log(err)
-    }
-    finally {
-      await updater.end()
-    }
-      
-    return
   }
 
   res.writeHead(404, { "Content-Type": "application/json" })
