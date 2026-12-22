@@ -1,4 +1,3 @@
-import { readFile, writeFile } from "node:fs/promises"
 import { api } from "./apiClient.js"
 
 export type PongEntry = {
