@@ -4,7 +4,7 @@ metadata:
   namespace: exercises
   name: logger-app-svc
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: logger-app
   ports:
