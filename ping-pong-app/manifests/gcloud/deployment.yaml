@@ -23,7 +23,8 @@ spec:
             claimName: ping-pong-claim
       containers:
         - name: ping-pong-app
-          image: r4n0/ping-pong-app:latest
+          image: r4n0/ping-pong-app:gcloud
+          imagePullPolicy: Always
           resources:
             requests:
               cpu: "100m"
@@ -39,4 +40,13 @@ spec:
             value: "3001"
           - name: LOG_PATH
             value: "/share/log.txt"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            successThreshold: 1
+            failureThreshold: 3
           

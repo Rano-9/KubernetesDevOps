@@ -11,7 +11,13 @@ spec:
   - matches:
     - path:
         type: PathPrefix
-        value: /pingpong  
+        value: /pingpong
+    filters:
+      - type: URLRewrite
+        urlRewrite:
+          path:
+            type: ReplaceFullPath
+            replaceFullPath: /
     backendRefs:
     - name: ping-pong-app-external-svc
       port: 80

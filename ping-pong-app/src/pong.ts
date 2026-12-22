@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises"
 import http from "node:http"
+import { resourceUsage } from "node:process"
 import { Client } from 'pg'
 
 export type LogEntry = {
@@ -57,13 +58,15 @@ const updateCounter = (currentCounter: number) => {
 const server = http.createServer(async (req, res) => {
 
   console.log("CONNECTION HAPPENING")
-  if (req.url === "/pings") {
-    res.writeHead(200, { "Content-Type": "application/json" })
-    res.end(JSON.stringify({ pongs: count }))
-    return
+  console.log(req.url)
+  if (req.url === "healthz"){
+    return res.writeHead(200,{ "Content-Type": "text/plain" }).end("ok")
   }
-  if (req.url === "/pingpong") {
-    console.log("GETTING PINGPONG")
+  if (req.url === "/pings") {
+    return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ pongs: count }))
+  }
+  if (req.url === "/") {
+
     if (db) {
       const updater = new Client()
       try {
@@ -73,8 +76,6 @@ const server = http.createServer(async (req, res) => {
         const values = [String(counter)]
         const aft = await updater.query(query, values)
 
-        res.writeHead(200, { "Content-Type": "application/json" })
-        res.end(JSON.stringify({ message: `Pong ${counter}` }))
         console.log(aft.rows[0])
       }
       catch (err) {
@@ -83,8 +84,8 @@ const server = http.createServer(async (req, res) => {
       finally {
         await updater.end()
       }
+      return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ message: `Pong ${count}` }))
 
-      return
     } else {
       if (logPath) {
         try {
@@ -99,9 +100,6 @@ const server = http.createServer(async (req, res) => {
               : [],
           } as LogEntry
           await writeFile(logPath, JSON.stringify(newData), { encoding: "utf-8" })
-          res.writeHead(200, { "Content-Type": "application/json" })
-          res.end(JSON.stringify({ message: `Pong ${counter}` }))
-
         } catch (error) {
           const nodeError = error as NodeJS.ErrnoException
 
@@ -110,21 +108,24 @@ const server = http.createServer(async (req, res) => {
             const defaultLog: LogEntry = { timestamp: [], pongs: 0 }
 
             await writeFile(logPath, JSON.stringify(defaultLog), { encoding: "utf-8", flag: "wx" })
-            res.writeHead(200, { "Content-Type": "application/json" })
-            res.end(JSON.stringify({ message: `Pong ${0}` }))
+          } else {
+            if (!res.headersSent) {
+              return res.end()
+            }
           }
 
           console.log(error)
-          return { timestamp: [] }
         }
       }
-      return
+      return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ message: `Pong ${count}` }))
+
     }
   }
+  return res.writeHead(200).end()
 
-  res.writeHead(200, { "Content-Type": "application/json" })
-  res.end(JSON.stringify({ error: "Not Found" }))
-})
+}
+)
+
 
 server.listen(port, "0.0.0.0", () => {
   console.log(`HTTP server listening on port ${port}`)
