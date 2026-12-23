@@ -3,7 +3,7 @@ name: Release application backend
 on:
   push:
     paths:
-      - todo-app/todo-backend
+      - todo-app/todo-backend/**
   workflow_dispatch:
 
 permissions:
@@ -59,11 +59,24 @@ jobs:
       - name: Publish
         run: docker push $IMAGE_TAG
 
+      - name: Install SOPS
+        run: |
+          curl -LO https://github.com
+          chmod +x sops-v3.9.0.linux.amd64
+          sudo mv sops-v3.9.0.linux.amd64 /usr/local/bin/sops
+      
+      - name: Deploy secrets
+        env:
+          SOPS_AGE_KEY: ${{secrets.SOPS_AGE_KEY}}
+        run: |-
+          sops --decrypt todo-app/todo-backend/config/secret.enc.yaml | kubectl apply -f -
+
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
       - name: Deploy
         run: |-
+
           cd todo-app
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
 
