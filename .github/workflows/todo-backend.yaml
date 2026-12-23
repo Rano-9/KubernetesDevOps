@@ -2,11 +2,14 @@ name: Release application backend
 
 on:
   push:
-    tags-ignore:
+    branches:
       - '**'
     paths:
       - todo-app/todo-backend/**
       - .github/workflows/todo-backend.yaml
+    tags-ignore:
+      - '**'
+
   workflow_dispatch:
 
 permissions:
