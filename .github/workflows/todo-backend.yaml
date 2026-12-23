@@ -2,6 +2,8 @@ name: Release application backend
 
 on:
   push:
+    tags-ignore:
+      - '**'
     paths:
       - todo-app/todo-backend/**
       - .github/workflows/todo-backend.yaml

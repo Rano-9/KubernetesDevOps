@@ -2,6 +2,8 @@ name: Release application frontend
 
 on:
   push:
+    tags-ignore:
+      - '**'
     paths:
       - todo-app/todo-frontend/**
       - .github/workflows/todo-frontend.yaml
