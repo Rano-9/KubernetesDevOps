@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - todo-app/todo-frontend/**
+      - .github/workflows/todo-frontend.yaml
   workflow_dispatch:
 
 

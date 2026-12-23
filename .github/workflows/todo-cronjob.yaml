@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - todo-app/todo-cronjob/**
+      - .github/workflows/todo-cronjob.yaml
   workflow_dispatch:
 
 

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - todo-app/todo-backend/**
+      - .github/workflows/todo-backend.yaml
   workflow_dispatch:
 
 permissions:
