@@ -22,7 +22,7 @@ spec:
 
       containers:
         - name: todo-frontend
-          image: todo-frontend:latest
+          image: PROJECT/FRONTEND
           imagePullPolicy: IfNotPresent
           env:
             - name: APP_PORT

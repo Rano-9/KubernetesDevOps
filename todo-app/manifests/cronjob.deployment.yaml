@@ -11,8 +11,8 @@ spec:
         spec:
           containers:
           - name: add-todo
-            image: todo-cronjob:latest
-            imagePullPolicy: Never
+            image: PROJECT/CRONJOB
+            imagePullPolicy: IfNotPresent
             env:
               - name: TODO_API_URL
                 value: "http://todo-backend-svc.project.svc.cluster.local:2345/todos"

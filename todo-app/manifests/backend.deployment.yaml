@@ -27,7 +27,7 @@ spec:
 
       containers:
         - name: todo-backend
-          image: todo-backend:latest
+          image: PROJECT/BACKEND
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: shared-image

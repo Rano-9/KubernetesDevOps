@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- manifests/project.namespace.yaml
+- manifests/backend.deployment.yaml
+- manifests/backend.service.yaml
+- manifests/cronjob.deployment.yaml
+- manifests/frontend.deployment.yaml
+- manifests/frontend.service.yaml
+- manifests/persistentvolumeclaim.todo.yaml
+- manifests/project.route.yaml
+
+images:
+  - name: PROJECT/BACKEND
+    newName: r4n0/todo-backend
+  - name: PROJECT/CRONJOB
+    newName: r4n0/todo-cronjob
+  - name: PROJECT/FRONTEND
+    newName: r4n0/todo-frontend
