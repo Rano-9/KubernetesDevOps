@@ -17,8 +17,8 @@ env:
   GKE_ZONE: europe-north1-b
   REGISTRY: europe-north1-docker.pkg.dev
   REPOSITORY: kubernetes-kurssi
-  IMAGE: todo-cronjob-environments
-  SERVICE: todo-cronjob-environments
+  IMAGE: todo-cronjob-workflow
+  SERVICE: todo-cronjob
   BRANCH: ${{ github.ref_name }}
 
 jobs:

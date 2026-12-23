@@ -17,8 +17,8 @@ env:
   GKE_ZONE: europe-north1-b
   REGISTRY: europe-north1-docker.pkg.dev
   REPOSITORY: kubernetes-kurssi
-  IMAGE: todo-frontend-environments
-  SERVICE: todo-frontend-environments
+  IMAGE: todo-frontend-workflow
+  SERVICE: todo-frontend
   BRANCH: ${{ github.ref_name }}
 
 jobs:
