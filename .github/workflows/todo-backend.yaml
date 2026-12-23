@@ -84,8 +84,15 @@ jobs:
           kubectl config set-context --current --namespace="$NAMESPACE"
           kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image PROJECT/BACKEND=$IMAGE_TAG
+          if [ "$NAMESPACE" = "project" ]; then
+            export GATEWAY-NAME="my-gateway"
+            export GATEWAY-NAMESPACE="default"
+          else
+            export GATEWAY-NAME="testing-gateway"
+            export GATEWAY-NAMESPACE="testing"
+          fi
           kustomize edit add resource todo-backend 
 
-          kustomize build . | kubectl apply -f -
+          kustomize build . | envsubst | kubectl apply -f -
           kubectl rollout status deployment $SERVICE
           kubectl get services -o wide
