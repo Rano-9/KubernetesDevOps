@@ -1,6 +1,7 @@
 .venv
 .vscode
 /.*
+!/.github
 !/.gitignore
 debug
 __pycache__
