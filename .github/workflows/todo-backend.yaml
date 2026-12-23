@@ -86,7 +86,7 @@ jobs:
               kubectl apply --namespace "$NAMESPACE" -f -
           fi
           
-          echo "NAMESPACE=$NAMESPACE" >> "$GITHUB_ENV"
+          echo "NAMESPACE=$NAMESPACE" >> $GITHUB_ENV
 
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
