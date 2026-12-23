@@ -3,14 +3,13 @@ name: Release application frontend
 on:
   push:
     branches:
-      - '**'
+      - "**"
     paths:
       - todo-app/todo-frontend/**
       - .github/workflows/todo-frontend.yaml
     tags-ignore:
-      - '**'  
+      - "**"
   workflow_dispatch:
-
 
 permissions:
   contents: read
