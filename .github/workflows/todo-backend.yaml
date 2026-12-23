@@ -85,11 +85,11 @@ jobs:
           kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image PROJECT/BACKEND=$IMAGE_TAG
           if [ "$NAMESPACE" = "project" ]; then
-            export GATEWAY-NAME="my-gateway"
-            export GATEWAY-NAMESPACE="default"
+            export GATEWAYNAME="my-gateway"
+            export GATEWAYNAMESPACE="default"
           else
-            export GATEWAY-NAME="testing-gateway"
-            export GATEWAY-NAMESPACE="testing"
+            export GATEWAYNAME="testing-gateway"
+            export GATEWAYNAMESPACE="testing"
           fi
           kustomize edit add resource todo-backend 
 

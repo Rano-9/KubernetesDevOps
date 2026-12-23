@@ -5,8 +5,8 @@ metadata:
   namespace: project
 spec:
   parentRefs:
-  - name: ${GATEWAY-NAME}
-    namespace: ${GATEWAY-NAMESPACE}
+  - name: ${GATEWAYNAME}
+    namespace: ${GATEWAYNAMESPACE}
   rules:
   - matches:
     - path:
