@@ -3,7 +3,7 @@ name: Release application frontend
 on:
   push:
     paths:
-      - "todo-app/todo-frontend"
+      - todo-app/todo-frontend
   workflow_dispatch:
 
 

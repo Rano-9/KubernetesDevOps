@@ -3,7 +3,7 @@ name: Release application backend
 on:
   push:
     paths:
-      - "todo-app/todo-backend"
+      - todo-app/todo-backend
   workflow_dispatch:
 
 permissions:

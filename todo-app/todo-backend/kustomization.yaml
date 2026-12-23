@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
 - manifests/backend.deployment.yaml
 - manifests/backend.service.yaml
+- manifests/persistentvolumeclaim.todo.yaml

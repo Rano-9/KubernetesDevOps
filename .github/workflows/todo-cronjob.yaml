@@ -3,7 +3,7 @@ name: Release application cronjob
 on:
   push:
     paths:
-      - "todo-app/todo-cronjob"
+      - todo-app/todo-cronjob
   workflow_dispatch:
 
 
