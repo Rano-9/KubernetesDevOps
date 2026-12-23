@@ -2,7 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - manifests/persistentvolumeclaim.todo.yaml
-- manifests/project.route.yaml
 
 images:
 - name: PROJECT/BACKEND
