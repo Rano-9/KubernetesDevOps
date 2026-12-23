@@ -39,3 +39,4 @@
 - [3.8](https://github.com/Rano-9/KubernetesDevOps/tree/3.8/)
 - [3.10](https://github.com/Rano-9/KubernetesDevOps/tree/3.10)
 - [3.11](https://github.com/Rano-9/KubernetesDevOps/tree/3.11)
+- [3.12](https://github.com/Rano-9/KubernetesDevOps/tree/3.12)
