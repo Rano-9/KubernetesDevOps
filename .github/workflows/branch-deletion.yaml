@@ -18,7 +18,9 @@ env:
   BRANCH: ${{ github.ref_name }}
 
 jobs:
-  build-publish-deploy:
+    
+  cleanup-branch-namespace:
+    if: github.event.ref_type == 'branch'
     name: Build, Publish and Deploy
     runs-on: ubuntu-latest
     environment: GCLOUD_ENV
