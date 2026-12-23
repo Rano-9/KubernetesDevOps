@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: upload-to-gcs-job
+  name: backup-cronjob
   namespace: project
 spec:
   schedule: "0 4 * * *"
