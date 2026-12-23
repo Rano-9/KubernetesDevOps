@@ -72,7 +72,7 @@ jobs:
           if [ "$BRANCH_NAME" = "main" ]; then
             "NAMESPACE=project"
           else
-            NAMESPACE=$BRANCH_NAME"
+            NAMESPACE=$BRANCH_NAME
             kubectl create namespace "$NAMESPACE" || true
             kubectl get secret postgres-keys --namespace project -o json |
               jq 'del(
