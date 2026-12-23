@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: upload-to-gcs-job
+  namespace: project
+spec:
+  schedule: "0 4 * * *"
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          serviceAccountName: my-storage-sa
+          restartPolicy: Never
+          containers:
+            - name: gcs-uploader
+              image: gcr.io/google.com/cloudsdktool/google-cloud-cli:stable
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  apt-get update
+                  apt-get install -y --no-install-recommends postgresql-client
+                  rm -rf /var/lib/apt/lists/*
+
+                  timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+                  dump="/data/todo-db-${timestamp}.dump"
+
+                  echo "Dumping PostgreSQL database..."
+                  pg_dump --format=custom --no-owner --no-acl \
+                    --file="$dump"            
+
+                  echo "Uploading to GCS..."
+                  gcloud storage cp "$dump" \
+                    "gs://kurssi-devops-backup-bucket/postgres/"
+              volumeMounts:
+                - name: workdir
+                  mountPath: /data
+              env:
+                - name: PGHOST
+                  value: postgres-svc
+                - name: PGPORT
+                  value: "5432"
+                - name: PGDATABASE
+                  value: TODO-DB
+                - name: PGUSER
+                  value: postgres
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-keys
+                      key: POSTGRES_PASSWORD
+
+          volumes:
+            - name: workdir
+              emptyDir: {}

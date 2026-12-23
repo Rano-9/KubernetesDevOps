@@ -1,0 +1,9 @@
+*sql
+!schema.sql
+.venv/
+__pycache__/
+*/manifests/
+manifests/
+todo-frontend/
+todo-backend/
+docker/
