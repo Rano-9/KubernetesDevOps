@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "todo-app/todo-backend"
+  workflow_dispatch:
 
 permissions:
   contents: read
