@@ -13,6 +13,8 @@ spec:
       labels:
         app: todo-backend
     spec:
+      strategy:
+        type: recreate
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001 # set to actual UID of appuser in image
