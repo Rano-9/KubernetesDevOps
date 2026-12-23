@@ -70,7 +70,7 @@ jobs:
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
 
           if [ "$BRANCH_NAME" = "main" ]; then
-            "NAMESPACE=project"
+            NAMESPACE="project"
           else
             NAMESPACE=$BRANCH_NAME
             kubectl create namespace "$NAMESPACE" || true
