@@ -78,6 +78,6 @@ jobs:
           kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image PROJECT/CRONJOB=$IMAGE_TAG
 
-          kustomize build . | kubectl apply -f -
+          kustomize build todo-app | kubectl apply -f -
           kubectl rollout status deployment $SERVICE
           kubectl get services -o wide
