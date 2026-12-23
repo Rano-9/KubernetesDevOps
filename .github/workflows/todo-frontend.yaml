@@ -78,6 +78,7 @@ jobs:
           kubectl config set-context --current --namespace="$NAMESPACE"
           kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image PROJECT/FRONTEND=$IMAGE_TAG
+          kustomize edit add resource todo-frontend
 
           kustomize build . | kubectl apply -f -
           kubectl rollout status deployment $SERVICE
