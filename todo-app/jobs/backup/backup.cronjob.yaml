@@ -20,15 +20,22 @@ spec:
               args:
                 - |
                   apt-get update
-                  apt-get install -y --no-install-recommends postgresql-client
+                  apt-get install -y --no-install-recommends wget gnupg2 lsb-release ca-certificates
+                  
+                  # Safely download and register PostgreSQL official key for Debian 13
+                  wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg
+                  echo "deb [signed-by=/etc/apt/trusted.gpg.d/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list
+                  
+                  # Install matching version 19 client
+                  apt-get update
+                  apt-get install -y --no-install-recommends postgresql-client-19
                   rm -rf /var/lib/apt/lists/*
 
                   timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-                  dump="/data/todo-db-${timestamp}.dump"
+                  dump="/data/todo-db-${timestamp}.sql"
 
                   echo "Dumping PostgreSQL database..."
-                  pg_dump --format=custom --no-owner --no-acl \
-                    --file="$dump"            
+                  pg_dump -v "postgres://$PGUSER:$PGPASSWORD@$PGHOST:$PGPORT/$PGDATABASE" --file="$dump"      
 
                   echo "Uploading to GCS..."
                   gcloud storage cp "$dump" \
