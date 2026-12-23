@@ -64,9 +64,9 @@ jobs:
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
 
           if [ "$BRANCH_NAME" = "main" ]; then
-            export NAMESPACE="project"
+            echo "NAMESPACE=project" >> $GITHUB_ENV
           else
-            export NAMESPACE="$BRANCH_NAME"
+            echo "NAMESPACE=$BRANCH_NAME" >> $GITHUB_ENV
             kubectl get secret postgres-keys -n project -o json \
             | jq 'del(.metadata.namespace, .metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp, .metadata.ownerReferences)' \
             | kubectl apply -n "$NAMESPACE" -f -
