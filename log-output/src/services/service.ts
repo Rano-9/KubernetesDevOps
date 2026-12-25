@@ -28,7 +28,7 @@ export const readPong = async (): Promise<PongEntry> => {
 
 export const checkPong = async (): Promise<Check> => {
   try {
-    return api.get<Check>("/healthz")
+    return await api.get<Check>("/healthz")
   }
   catch { 
     return {status: false} as Check 
