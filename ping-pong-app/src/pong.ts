@@ -22,6 +22,7 @@ const get_db = async () => {
     else {
       try {
         db = true
+        console.log("switched db -> True")
         try {
           await client.query("SELECT counter FROM Counters")
 
@@ -46,6 +47,7 @@ const get_db = async () => {
       catch (err) {
         await client.end()
         db = false
+        console.log("Switched db -> false")
       }
     }
   }
