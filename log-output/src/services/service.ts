@@ -1,7 +1,11 @@
+import type { get } from "node:http"
 import { api } from "./apiClient.js"
 
 export type PongEntry = {
   pongs?: number
+}
+type Check = {
+  status: boolean
 }
 
 const pongPath = process.env.PONG_PATH || ""
@@ -19,4 +23,8 @@ export const readPong = async (): Promise<PongEntry> => {
     console.log(error)
     return { pongs: 0 }
   }
+}
+
+export const checkPong = async() : Promise<Check> => {
+  return api.get<Check>("/healthz")
 }

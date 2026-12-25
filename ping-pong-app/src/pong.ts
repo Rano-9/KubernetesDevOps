@@ -17,7 +17,7 @@ let count = 0
 
 const get_db = async () => {
   if (db) return
-  else{
+  else {
     try {
       await client.connect()
       db = true
@@ -71,11 +71,11 @@ const server = http.createServer(async (req, res) => {
     try {
       await get_db()
       console.log("HEALTHZ SUCCESS")
-      return res.writeHead(200, { "Content-Type": "text/plain" }).end("Connection ok and DB is queryable")
+      return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ status: true }))
     }
     catch {
       console.log("HEALTHZ FAILED")
-      return res.writeHead(500, { "Content-Type": "text/plain" }).end("Connection to DB not established")
+      return res.writeHead(500, { "Content-Type": "application/json" }).end(JSON.stringify({ status: false }))
     }
   }
   if (req.url === "/pings") {

@@ -1,6 +1,6 @@
 import http from "node:http"
 import { readFileSync } from "node:fs"
-import { readPong} from "./services/service.js"
+import { checkPong, readPong} from "./services/service.js"
 import { timerRun, latestTimestamp } from "./timestamp.js"
 
 const port = Number(process.env.PORT) || 3000
@@ -12,7 +12,15 @@ const env = String(process.env.MESSAGE)
 timerRun()
 
 const server = http.createServer(async (req, res) => {
-  if (req.url === "/") {
+  if (req.url === "/healthz") {
+    console.log("HEALTHZ STARTED")
+    const check = await checkPong()
+    if (check.status) {
+      res.writeHead(200,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
+    }
+    res.writeHead(500,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
+  }
+  else if (req.url === "/") {
     console.log("Request started")
     try {
       const pongs = await readPong()

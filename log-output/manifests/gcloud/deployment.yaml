@@ -37,7 +37,7 @@ spec:
           readinessProbe:
               httpGet:
                 path: /healthz
-                port: 1235
+                port: 3000
               initialDelaySeconds: 5
               periodSeconds: 10
               timeoutSeconds: 3
