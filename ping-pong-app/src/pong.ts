@@ -65,9 +65,12 @@ const server = http.createServer(async (req, res) => {
       check.connect()
       await check.query("SELECT counter FROM Counters")
       check.end()
+      db = true
+      console.log("HEALTHZ SUCCESS")
       return res.writeHead(200, { "Content-Type": "text/plain" }).end("Connection ok and DB is queryable")
     }
     catch {
+      console.log("HEALTHZ FAILED")
       return res.writeHead(500,{ "Content-Type": "text/plain" }).end("Connection to DB not established")
     }
   }
