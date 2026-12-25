@@ -56,14 +56,14 @@ def create_app(*args, **kwargs):
         print(f"TOGGLE IS {toggle_is_on}", flush=True)
 
         if toggle_is_on:
-            return ("", 500)
+            return (jsonify({"state": _TOGGLE}), 500)
         conn = postgres.get_db()
         try:
             with conn.cursor() as curr:
                 curr.execute('SELECT 1')
         except psycopg2.OperationalError:
-            return ("", 500)
-        return ("", 200)
+            return (jsonify({"state": _TOGGLE}), 500)
+        return (jsonify({"state": _TOGGLE}), 200)
 
     @app.route("/todos", methods=["GET", "POST"])
     def get_todos():
