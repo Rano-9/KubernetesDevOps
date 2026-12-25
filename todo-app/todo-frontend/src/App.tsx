@@ -98,7 +98,7 @@ function App() {
               />
               <div className='mt-4'>
                 <label>{toggle ? "toggle is on" : "toggle is off"}</label>
-
+                <br/>
                 <button className='btn btn-danger'
                   onClick={toggleHealthz}
                 >Toggle healthz</button>
