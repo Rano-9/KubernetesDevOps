@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+- db.deployment.yaml
 - deployment.yaml
 - persistentvolumeclaim.yaml
 - services/service.ping-pong.yaml

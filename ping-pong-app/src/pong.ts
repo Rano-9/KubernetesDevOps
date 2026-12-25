@@ -1,7 +1,5 @@
-import { accessSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import http from "node:http"
-import { resourceUsage } from "node:process"
 import { Client } from 'pg'
 
 export type LogEntry = {
