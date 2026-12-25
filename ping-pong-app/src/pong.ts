@@ -75,6 +75,7 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(500, { "Content-Type": "application/json" }).end(JSON.stringify({ status: false }))
           console.log("DB unavailable")
         }
+      console.log("finished healthz")
       return
     }
     catch {
