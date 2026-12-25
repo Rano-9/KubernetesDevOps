@@ -5,10 +5,15 @@ interface Todo {
   todo: string
 }
 
+interface Toggle {
+  state: boolean
+}
+
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function App() {
   const [todos, setTodos] = useState<Todo[]>([])
+  const [toggle, setToggle] = useState(false)
   const [inputValue, setInputValue] = useState('')
   const [flashMessage, setFlashMessage] = useState<string | null>(null)
 
@@ -27,7 +32,20 @@ function App() {
     }
   }
 
-  async function handleSubmit(e : React.SubmitEvent) {
+  async function toggleHealthz() {
+    try {
+      const response = await fetch(`${API_URL}/toggle`)
+      if (!response.ok) throw new Error('Failed to toggle')
+      const data: Toggle = await response.json()
+      setToggle(data.state)
+    }
+    catch (err) {
+      console.log(err)
+    }
+
+  }
+
+  async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault()
     if (!inputValue.trim()) return
 
@@ -78,7 +96,9 @@ function App() {
                 className="img-fluid rounded shadow-sm"
                 style={{ maxWidth: '320px' }}
               />
-
+              <div className='mt-4'>
+                <label>{toggle ? "toggle is on" : "toggle is off"}</label>
+              </div>
               <form className="mt-4" onSubmit={(e) => handleSubmit(e)}>
                 <div className="mb-3">
                   <label htmlFor="todo-input" className="form-label">
@@ -99,7 +119,9 @@ function App() {
                   Submit
                 </button>
               </form>
-
+              <button className='btn btn-error' 
+                onClick={toggleHealthz}
+              >Toggle healthz</button>
               <div>
                 <hr />
                 {todos.map((todo, index) => (
