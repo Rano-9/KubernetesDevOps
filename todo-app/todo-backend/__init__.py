@@ -2,13 +2,15 @@ import atexit
 import sys
 import json
 
+from threading import Lock
 from os import environ, path
 
 from flask import Flask, jsonify, render_template, request, send_from_directory
 from flask_apscheduler.scheduler import BackgroundScheduler
 
 SHARE_DIR = "/share"
-
+_thread_lock = Lock()
+_TOGGLE = False
 
 def create_app(*args, **kwargs):
     app = Flask(__name__)
@@ -33,6 +35,19 @@ def create_app(*args, **kwargs):
     @app.route("/")
     def index():
         return "HELLO"
+
+    @app.post("/toggle")
+    def toggle():
+        global _TOGGLE
+        with _thread_lock:
+            _TOGGLE = not _TOGGLE
+        return (jsonify({"state":_TOGGLE}))
+
+    @app.route("/healthz")
+    def healthz():
+        if _TOGGLE:
+            return("",500)
+        return ("",200)
 
     @app.route("/todos", methods=["GET", "POST"])
     def get_todos():
