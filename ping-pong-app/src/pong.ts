@@ -1,3 +1,4 @@
+import { accessSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import http from "node:http"
 import { resourceUsage } from "node:process"
@@ -13,43 +14,48 @@ const logPath = String(process.env.LOG_PATH) || null
 const client = new Client()
 let db = false
 let count = 0
-try {
-  await client.connect()
-  db = true
-  let data = null
 
-  try {
-    data = await client.query("SELECT counter FROM Counters")
+const get_db = async () => {
+  if (db) return
+  else{
+    try {
+      await client.connect()
+      db = true
+      let data = null
 
-  } catch (err: any) {
-    if (err.code == "42P01") {
       try {
-        await client.query('CREATE TABLE Counters ( counter integer )')
-        await client.query('INSERT INTO Counters(counter) VALUES(0)')
-        console.log("Created new table")
         data = await client.query("SELECT counter FROM Counters")
-      }
-      catch (err: any) {
-        console.log(err)
-      }
-    }
-    else {
-      console.log(err)
-    }
-  } finally {
-    await client.end()
-  }
-  console.log(data?.rows)
-  if (data?.rows) {
-    count = data.rows.at(-1).counter
-  }
-  console.log("LOADED COUNTER NUMBER")
-  console.log(count)
-}
-catch (err) {
-  count = 0
-}
 
+      } catch (err: any) {
+        if (err.code == "42P01") {
+          try {
+            await client.query('CREATE TABLE Counters ( counter integer )')
+            await client.query('INSERT INTO Counters(counter) VALUES(0)')
+            console.log("Created new table")
+            data = await client.query("SELECT counter FROM Counters")
+          }
+          catch (err: any) {
+            console.log(err)
+          }
+        }
+        else {
+          console.log(err)
+        }
+      } finally {
+        await client.end()
+      }
+      console.log(data?.rows)
+      if (data?.rows) {
+        count = data.rows.at(-1).counter
+      }
+      console.log("LOADED COUNTER NUMBER")
+      console.log(count)
+    }
+    catch (err) {
+      count = 0
+    }
+  }
+}
 const updateCounter = (currentCounter: number) => {
   count = currentCounter + 1
   return count
@@ -62,16 +68,13 @@ const server = http.createServer(async (req, res) => {
   if (req.url === "/healthz") {
     const check = new Client()
     try {
-      check.connect()
-      await check.query("SELECT counter FROM Counters")
-      check.end()
-      db = true
+      await get_db()
       console.log("HEALTHZ SUCCESS")
       return res.writeHead(200, { "Content-Type": "text/plain" }).end("Connection ok and DB is queryable")
     }
     catch {
       console.log("HEALTHZ FAILED")
-      return res.writeHead(500,{ "Content-Type": "text/plain" }).end("Connection to DB not established")
+      return res.writeHead(500, { "Content-Type": "text/plain" }).end("Connection to DB not established")
     }
   }
   if (req.url === "/pings") {
