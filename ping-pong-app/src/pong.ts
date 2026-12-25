@@ -66,17 +66,12 @@ const server = http.createServer(async (req, res) => {
   if (req.url === "/healthz") {
     try {
       await get_db()
-      db ?
-        () => {
-          res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ status: true }))
-          console.log("DB available")
-        } :
-        () => {
-          res.writeHead(500, { "Content-Type": "application/json" }).end(JSON.stringify({ status: false }))
-          console.log("DB unavailable")
-        }
-      console.log("finished healthz")
-      return
+      if (db) {
+        console.log("DB available")
+        return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ status: true }))
+      }
+      console.log("DB unavailable")
+      return res.writeHead(500, { "Content-Type": "application/json" }).end(JSON.stringify({ status: false }))
     }
     catch {
       console.log("DB unavailable")
