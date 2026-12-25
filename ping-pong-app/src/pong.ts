@@ -66,7 +66,6 @@ const server = http.createServer(async (req, res) => {
   console.log("CONNECTION HAPPENING")
   console.log(req.url)
   if (req.url === "/healthz") {
-    const check = new Client()
     try {
       await get_db()
       console.log("HEALTHZ SUCCESS")
