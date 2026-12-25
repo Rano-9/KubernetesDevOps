@@ -89,13 +89,6 @@ jobs:
           kubectl config set-context --current --namespace="$NAMESPACE"
           kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image LOGGER/SERVER=$IMAGE_TAG
-          if [ "$NAMESPACE" = "exercises" ]; then
-            export GATEWAYNAME="my-gateway"
-            export GATEWAYNAMESPACE="default"
-          else
-            export GATEWAYNAME="testing-gateway"
-            export GATEWAYNAMESPACE="testing"
-          fi
 
           kustomize build . | envsubst | kubectl apply -f -
           kubectl rollout status deployment $SERVICE
