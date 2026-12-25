@@ -40,6 +40,7 @@ function App() {
       if (!response.ok) throw new Error('Failed to fetch todos')
       const data: Todo[] = await response.json()
       setTodos(data)
+      window.location.reload()
     } catch (error) {
       setHealth(false)
       console.error('Error fetching todos:', error)
@@ -120,8 +121,6 @@ function App() {
                   style={{ maxWidth: '320px' }}
                 />
                 <div className='mt-4'>
-                  <label>{toggle ? "toggle is on" : "toggle is off"}</label>
-                  <br />
                   <button className='btn btn-danger'
                     onClick={toggleHealthz}
                   >Toggle healthz</button>

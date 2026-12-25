@@ -35,7 +35,7 @@ spec:
   - matches:
     - path: 
         value: /healthz
-        type: PathPrefix       
+        type: PathPrefix
     backendRefs:
     - name: todo-backend-ext-svc
       port: 80
