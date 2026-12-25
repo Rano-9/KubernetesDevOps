@@ -84,11 +84,11 @@ jobs:
       - name: Deploy
         run: |-
 
-          cd ping-pong-app
+          cd log-output
 
           kubectl config set-context --current --namespace="$NAMESPACE"
           kustomize edit set namespace "$NAMESPACE"
-          kustomize edit set image PING-PONG/IMAGE=$IMAGE_TAG
+          kustomize edit set image LOGGER/SERVER=$IMAGE_TAG
           if [ "$NAMESPACE" = "exercises" ]; then
             export GATEWAYNAME="my-gateway"
             export GATEWAYNAMESPACE="default"

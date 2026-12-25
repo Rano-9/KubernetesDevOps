@@ -36,8 +36,9 @@ spec:
               memory: "256Mi"
           readinessProbe:
               httpGet:
+                host: ping-pong-app-svc
                 path: /healthz
-                port: 3001
+                port: 1235
               initialDelaySeconds: 5
               periodSeconds: 10
               timeoutSeconds: 3
