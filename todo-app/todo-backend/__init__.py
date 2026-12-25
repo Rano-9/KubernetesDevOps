@@ -48,6 +48,7 @@ def create_app(*args, **kwargs):
     @app.route("/healthz")
     def healthz():
         print("Got healthz",flush=True)
+        print(f"TOGGLE IS {_TOGGLE}",flush=True)
         conn = postgres.get_db()
         try:
             with conn.cursor() as curr:
