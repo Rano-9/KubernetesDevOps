@@ -14,12 +14,25 @@ const API_URL = import.meta.env.VITE_API_URL || ''
 function App() {
   const [todos, setTodos] = useState<Todo[]>([])
   const [toggle, setToggle] = useState(false)
+  const [health, setHealth] = useState(false)
   const [inputValue, setInputValue] = useState('')
   const [flashMessage, setFlashMessage] = useState<string | null>(null)
 
   useEffect(() => {
+    checkHealth()
     fetchTodos()
   }, [])
+
+  async function checkHealth() {
+    try {
+      const response = await fetch(`${API_URL}/healthz`)
+      if (!response.ok) throw new Error('Failed to check health')
+      if (response.status !== 200) return
+      setHealth(true)
+    } catch (err) {
+      console.log(err)
+    }
+  }
 
   async function fetchTodos() {
     try {
@@ -73,72 +86,81 @@ function App() {
   }
 
   return (
-    <main className="container py-4">
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-10 col-lg-8">
-          <header className="mb-3">
-            <h1 style={{ textAlign: 'center' }} className="h3 mb-0">
-              Todo App
-            </h1>
-          </header>
+    health ?
+      <main className="container py-4">
+        <div className="row justify-content-center">
+          <div className="col-12 col-md-10 col-lg-8">
+            <header className="mb-3">
+              <h1 style={{ textAlign: 'center' }} className="h3 mb-0">
+                Todo App
+              </h1>
+            </header>
 
-          {flashMessage && (
-            <div className="alert alert-info" role="alert">
-              {flashMessage}
-            </div>
-          )}
-
-          <div className="card border-0 shadow-sm">
-            <div className="card-body p-4 text-center">
-              <img
-                src={`${API_URL}/share/placeholder.jpg`}
-                alt="Shared server image"
-                className="img-fluid rounded shadow-sm"
-                style={{ maxWidth: '320px' }}
-              />
-              <div className='mt-4'>
-                <label>{toggle ? "toggle is on" : "toggle is off"}</label>
-                <br/>
-                <button className='btn btn-danger'
-                  onClick={toggleHealthz}
-                >Toggle healthz</button>
+            {flashMessage && (
+              <div className="alert alert-info" role="alert">
+                {flashMessage}
               </div>
-              <form className="mt-4" onSubmit={(e) => handleSubmit(e)}>
-                <div className="mb-3">
-                  <label htmlFor="todo-input" className="form-label">
-                    Todo
-                  </label>
-                  <input
-                    id="todo-input"
-                    type="text"
-                    className="form-control"
-                    placeholder="Write your todo"
-                    maxLength={140}
-                    required
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                  />
+            )}
+
+            <div className="card border-0 shadow-sm">
+              <div className="card-body p-4 text-center">
+                <img
+                  src={`${API_URL}/share/placeholder.jpg`}
+                  alt="Shared server image"
+                  className="img-fluid rounded shadow-sm"
+                  style={{ maxWidth: '320px' }}
+                />
+                <div className='mt-4'>
+                  <label>{toggle ? "toggle is on" : "toggle is off"}</label>
+                  <br />
+                  <button className='btn btn-danger'
+                    onClick={toggleHealthz}
+                  >Toggle healthz</button>
                 </div>
-                <button type="submit" className="btn btn-primary">
-                  Submit
-                </button>
-              </form>
-              <div>
-                <hr />
-                {todos.map((todo, index) => (
-                  <div key={todo.id}>
-                    <p id={String(todo.id)} style={{ textAlign: 'left' }}>
-                      {todo.todo}
-                    </p>
-                    {index < todos.length - 1 && <hr />}
+                <form className="mt-4" onSubmit={(e) => handleSubmit(e)}>
+                  <div className="mb-3">
+                    <label htmlFor="todo-input" className="form-label">
+                      Todo
+                    </label>
+                    <input
+                      id="todo-input"
+                      type="text"
+                      className="form-control"
+                      placeholder="Write your todo"
+                      maxLength={140}
+                      required
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                    />
                   </div>
-                ))}
+                  <button type="submit" className="btn btn-primary">
+                    Submit
+                  </button>
+                </form>
+                <div>
+                  <hr />
+                  {todos.map((todo, index) => (
+                    <div key={todo.id}>
+                      <p id={String(todo.id)} style={{ textAlign: 'left' }}>
+                        {todo.todo}
+                      </p>
+                      {index < todos.length - 1 && <hr />}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+      : <main className='container py-4'>
+        <div className="row justify-content-center">
+          <div className="col-12 col-md-10 col-lg-8">
+            <h1>SYSTEM FAILURE</h1>
+            <p>Todo-app is currently unhealthy wait for system to recover</p>
+          </div>
+        </div>
+      </main>
   )
 }
 

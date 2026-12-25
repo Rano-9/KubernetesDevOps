@@ -22,6 +22,28 @@ spec:
         fsGroup: 1001
         fsGroupChangePolicy: "OnRootMismatch"
 
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGHOST
+              value: postgres-svc
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: postgres
+            - name: PGDATABASE
+              value: TODO-DB
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -q; do
+                echo "Waiting for postgres-svc to accept connections..."
+                sleep 2
+              done
+
       volumes:
         - name: shared-image
           persistentVolumeClaim:

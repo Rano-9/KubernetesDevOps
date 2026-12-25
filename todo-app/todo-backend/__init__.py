@@ -1,6 +1,7 @@
 import atexit
 import sys
 import json
+import psycopg2
 
 from threading import Lock
 from os import environ, path
@@ -47,6 +48,13 @@ def create_app(*args, **kwargs):
     @app.route("/healthz")
     def healthz():
         print("Got healthz",flush=True)
+        conn = postgres.get_db()
+        try:
+            with conn.cursor() as curr:
+                curr.execute('SELECT 1')
+        except psycopg2.OperationalError:
+            return("",500)
+
         if _TOGGLE:
             return("",500)
         return ("",200)
