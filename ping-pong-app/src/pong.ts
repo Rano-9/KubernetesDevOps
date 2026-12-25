@@ -47,13 +47,15 @@ const get_db = async () => {
       catch (err) {
         await client.end()
         db = false
-        console.log("Switched db -> false")
+        console.log("Switched db -> false on second catch")
       }
     }
   }
-  catch {
+  catch (err) {
     await client.end()
     db = false
+    console.log("Swithed db -> false on first catch")
+    console.log(err)
   }
 }
 const updateCounter = (currentCounter: number) => {
