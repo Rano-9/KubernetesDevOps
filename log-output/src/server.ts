@@ -15,6 +15,7 @@ const server = http.createServer(async (req, res) => {
   if (req.url === "/healthz") {
     console.log("HEALTHZ STARTED")
     const check = await checkPong()
+    console.log(check)
     if (check.status) {
       res.writeHead(200,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
     }
