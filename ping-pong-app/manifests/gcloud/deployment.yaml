@@ -4,7 +4,7 @@ metadata:
   namespace: exercises
   name: ping-pong-app
 spec:
-  replicas: 4
+  replicas: 1
   selector:
     matchLabels:
       app: ping-pong-app
