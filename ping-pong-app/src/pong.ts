@@ -16,46 +16,42 @@ let db = false
 let count = 0
 
 const get_db = async () => {
-  if (db) return
-  else {
-    try {
-      await client.connect()
-      db = true
-      let data = null
-
+  try {
+    await client.connect()
+    if (db) { await client.end(); return }
+    else {
       try {
-        data = await client.query("SELECT counter FROM Counters")
+        db = true
+        try {
+          await client.query("SELECT counter FROM Counters")
 
-      } catch (err: any) {
-        if (err.code == "42P01") {
-          try {
-            await client.query('CREATE TABLE Counters ( counter integer )')
-            await client.query('INSERT INTO Counters(counter) VALUES(0)')
-            console.log("Created new table")
-            data = await client.query("SELECT counter FROM Counters")
+        } catch (err: any) {
+          if (err.code == "42P01") {
+            try {
+              await client.query('CREATE TABLE Counters ( counter integer )')
+              await client.query('INSERT INTO Counters(counter) VALUES(0)')
+              console.log("Created new table")
+            }
+            catch (err: any) {
+              console.log(err)
+            }
           }
-          catch (err: any) {
+          else {
             console.log(err)
           }
+        } finally {
+          await client.end()
         }
-        else {
-          console.log(err)
-        }
-      } finally {
+      }
+      catch (err) {
         await client.end()
+        db = false
       }
-      console.log(data?.rows)
-      if (data?.rows) {
-        count = data.rows.at(-1).counter
-      }
-      console.log("LOADED COUNTER NUMBER")
-      console.log(count)
-      console.log("CONNECTION ESTABLISHED")
     }
-    catch (err) {
-      client.end()
-      count = 0
-    }
+  }
+  catch {
+    await client.end()
+    db = false
   }
 }
 const updateCounter = (currentCounter: number) => {
