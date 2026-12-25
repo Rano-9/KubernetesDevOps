@@ -11,11 +11,11 @@ export type LogEntry = {
 
 const port = Number(process.env.PORT) || 3001
 const logPath = String(process.env.LOG_PATH) || null
-const client = new Client()
 let db = false
 let count = 0
 
 const get_db = async () => {
+  const client = new Client()
   try {
     await client.connect()
     if (db) { await client.end(); }
