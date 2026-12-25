@@ -41,6 +41,7 @@ function App() {
       const data: Todo[] = await response.json()
       setTodos(data)
     } catch (error) {
+      setHealth(false)
       console.error('Error fetching todos:', error)
     }
   }
