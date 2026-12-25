@@ -42,7 +42,7 @@ def create_app(*args, **kwargs):
         global _TOGGLE
         with _thread_lock:
             _TOGGLE = not _TOGGLE
-        return (jsonify({"state":_TOGGLE}))
+        return (jsonify({"state":_TOGGLE}),200)
 
     @app.route("/healthz")
     def healthz():

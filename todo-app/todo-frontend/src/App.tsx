@@ -34,7 +34,7 @@ function App() {
 
   async function toggleHealthz() {
     try {
-      const response = await fetch(`${API_URL}/toggle`)
+      const response = await fetch(`${API_URL}/toggle`, { method: "POST" })
       if (!response.ok) throw new Error('Failed to toggle')
       const data: Toggle = await response.json()
       setToggle(data.state)
@@ -98,6 +98,10 @@ function App() {
               />
               <div className='mt-4'>
                 <label>{toggle ? "toggle is on" : "toggle is off"}</label>
+
+                <button className='btn btn-danger'
+                  onClick={toggleHealthz}
+                >Toggle healthz</button>
               </div>
               <form className="mt-4" onSubmit={(e) => handleSubmit(e)}>
                 <div className="mb-3">
@@ -119,9 +123,6 @@ function App() {
                   Submit
                 </button>
               </form>
-              <button className='btn btn-error' 
-                onClick={toggleHealthz}
-              >Toggle healthz</button>
               <div>
                 <hr />
                 {todos.map((todo, index) => (
