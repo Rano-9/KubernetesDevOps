@@ -11,7 +11,7 @@ from flask_apscheduler.scheduler import BackgroundScheduler
 
 SHARE_DIR = "/share"
 _thread_lock = Lock()
-_TOGGLE = False
+_TOGGLE = True
 
 
 def create_app(*args, **kwargs):
@@ -55,7 +55,7 @@ def create_app(*args, **kwargs):
 
         print(f"TOGGLE IS {toggle_is_on}", flush=True)
 
-        if toggle_is_on:
+        if not toggle_is_on:
             return (jsonify({"state": _TOGGLE}), 500)
         conn = postgres.get_db()
         try:
