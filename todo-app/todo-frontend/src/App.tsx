@@ -14,7 +14,7 @@ const API_URL = import.meta.env.VITE_API_URL || ''
 function App() {
   const [todos, setTodos] = useState<Todo[]>([])
   const [toggle, setToggle] = useState(false)
-  const [health, setHealth] = useState(false)
+  const [health, setHealth] = useState<boolean | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [flashMessage, setFlashMessage] = useState<string | null>(null)
 
@@ -26,11 +26,10 @@ function App() {
   async function checkHealth() {
     try {
       const response = await fetch(`${API_URL}/healthz`)
-      if (!response.ok) throw new Error('Failed to check health')
-      if (response.status !== 200) return
-      setHealth(true)
+      setHealth((current) => current ?? response.ok)
     } catch (err) {
       console.log(err)
+      setHealth((current) => current ?? false)
     }
   }
 
@@ -83,6 +82,14 @@ function App() {
       setFlashMessage('Failed to add todo.')
       setTimeout(() => setFlashMessage(null), 3000)
     }
+  }
+
+  if (health === null) {
+    return (
+      <main className="container py-4">
+        <h1>Checking system health...</h1>
+      </main>
+    )
   }
 
   return (
