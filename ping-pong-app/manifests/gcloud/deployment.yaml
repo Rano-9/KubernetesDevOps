@@ -42,6 +42,17 @@ spec:
             value: "3001"
           - name: LOG_PATH
             value: "/share/log.txt"
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-keys
+                key: POSTGRES_PASSWORD
+          - name: PGUSER
+            value: postgres
+          - name: PGHOST
+            value: postgres-svc
+          - name: PGDATABASE
+            value: PING-PONG-DB
           readinessProbe:
             httpGet:
               path: /healthz
