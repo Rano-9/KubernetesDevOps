@@ -7,3 +7,5 @@ manifests/
 todo-frontend/
 todo-backend/
 docker/
+jobs/*
+!jobs/backup

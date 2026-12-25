@@ -5,14 +5,14 @@ metadata:
   namespace: exercises
 spec:
   serviceName: postgres-svc
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: postgres-app
+      app: postgres-ping-app
   template:
     metadata:
       labels:
-        app: postgres-app
+        app: postgres-ping-app
     spec:
       containers:
           - name: postgres
@@ -36,7 +36,7 @@ spec:
         name: postgres-data-storage
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: local-path
+        storageClassName: standard-rwo
         resources:
           requests:
             storage: 100Mi
@@ -54,4 +54,4 @@ spec:
     name: postgres
   clusterIP: None
   selector:
-    app: postgres-app
+    app: postgres-ping-app

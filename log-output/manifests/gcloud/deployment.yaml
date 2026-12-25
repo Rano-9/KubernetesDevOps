@@ -15,12 +15,11 @@ spec:
     spec:
       containers:
         - name: logger-server
-          image: r4n0/logger-server:latest
+          image: LOGGER/SERVER
           imagePullPolicy: IfNotPresent
           env:
             - name: CONFIG_PATH
               value: "/etc/config/information.txt"
-            
           envFrom:
             - configMapRef:
                 name: log-configmap
@@ -35,6 +34,16 @@ spec:
             limits:
               cpu: "250m"
               memory: "256Mi"
+          readinessProbe:
+              httpGet:
+                path: /healthz
+                port: 3001
+              initialDelaySeconds: 5
+              periodSeconds: 10
+              timeoutSeconds: 3
+              successThreshold: 1
+              failureThreshold: 3
+            
       volumes:
       - name: config
         configMap:

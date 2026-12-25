@@ -59,8 +59,17 @@ const server = http.createServer(async (req, res) => {
 
   console.log("CONNECTION HAPPENING")
   console.log(req.url)
-  if (req.url === "healthz"){
-    return res.writeHead(200,{ "Content-Type": "text/plain" }).end("ok")
+  if (req.url === "healthz") {
+    const check = new Client()
+    try {
+      check.connect()
+      await check.query("SELECT counter FROM Counters")
+      check.end()
+      return res.writeHead(200, { "Content-Type": "text/plain" }).end("Connection ok and DB is queryable")
+    }
+    catch {
+      return res.writeHead(500,{ "Content-Type": "text/plain" }).end("Connection to DB not established")
+    }
   }
   if (req.url === "/pings") {
     return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ pongs: count }))

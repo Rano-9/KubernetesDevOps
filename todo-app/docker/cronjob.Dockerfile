@@ -8,7 +8,7 @@ RUN addgroup -S -g 1001 usergroup \
 USER user
 
 WORKDIR /cronjob
-COPY --chown=user:user cronjob/cronjob.sh ./cronjob.sh
+COPY --chown=user:user jobs/cronjob/cronjob.sh ./cronjob.sh
 RUN chmod +x cronjob.sh
 
 ENTRYPOINT ["./cronjob.sh"]

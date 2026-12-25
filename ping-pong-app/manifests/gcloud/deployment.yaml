@@ -4,10 +4,12 @@ metadata:
   namespace: exercises
   name: ping-pong-app
 spec:
-  replicas: 1
+  replicas: 4
   selector:
     matchLabels:
       app: ping-pong-app
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
@@ -23,7 +25,7 @@ spec:
             claimName: ping-pong-claim
       containers:
         - name: ping-pong-app
-          image: r4n0/ping-pong-app:gcloud
+          image: PING-PONG/IMAGE
           imagePullPolicy: Always
           resources:
             requests:
@@ -41,6 +43,17 @@ spec:
           - name: LOG_PATH
             value: "/share/log.txt"
           readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - postgres-svc
+                - -p
+                - "5432"
+                - -U
+                - postgres
+                - -d
+                - PING-PONG-DB
             httpGet:
               path: /healthz
               port: 3001
