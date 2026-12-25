@@ -15,14 +15,6 @@ spec:
     backendRefs:
     - name: todo-backend-ext-svc
       port: 80
-  
-  - matches:
-    - path: 
-        value: /share
-        type: PathPrefix       
-    backendRefs:
-    - name: todo-backend-ext-svc
-      port: 80
 
   - matches:
     - path: 

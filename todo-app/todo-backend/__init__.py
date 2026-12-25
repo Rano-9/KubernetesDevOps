@@ -38,6 +38,7 @@ def create_app(*args, **kwargs):
 
     @app.post("/toggle")
     def toggle():
+        print("Got toggle", flush=True)
         global _TOGGLE
         with _thread_lock:
             _TOGGLE = not _TOGGLE
@@ -45,6 +46,7 @@ def create_app(*args, **kwargs):
 
     @app.route("/healthz")
     def healthz():
+        print("Got healthz",flush=True)
         if _TOGGLE:
             return("",500)
         return ("",200)
