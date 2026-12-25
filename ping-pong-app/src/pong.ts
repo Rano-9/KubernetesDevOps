@@ -67,7 +67,9 @@ const server = http.createServer(async (req, res) => {
     try {
       await get_db()
       console.log("HEALTHZ SUCCESS")
-      return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ status: true }))
+
+      db ? res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ status: true })) : res.writeHead(500, { "Content-Type": "application/json" }).end(JSON.stringify({ status: false }))
+      return
     }
     catch {
       console.log("HEALTHZ FAILED")
