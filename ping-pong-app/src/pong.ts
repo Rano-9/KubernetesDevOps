@@ -52,6 +52,7 @@ const get_db = async () => {
       console.log(count)
     }
     catch (err) {
+      client.end()
       count = 0
     }
   }
