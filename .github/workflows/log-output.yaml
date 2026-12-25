@@ -22,8 +22,8 @@ env:
   GKE_ZONE: europe-north1-b
   REGISTRY: europe-north1-docker.pkg.dev
   REPOSITORY: kubernetes-kurssi
-  IMAGE: ping-pong-workflow
-  SERVICE: ping-pong-app
+  IMAGE: logger-app-workflow
+  SERVICE: logger-app
   BRANCH: ${{ github.ref_name }}
 
 jobs:
