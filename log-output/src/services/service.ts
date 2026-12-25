@@ -1,5 +1,6 @@
 import type { get } from "node:http"
 import { api } from "./apiClient.js"
+import { promiseHooks } from "node:v8"
 
 export type PongEntry = {
   pongs?: number
@@ -25,6 +26,11 @@ export const readPong = async (): Promise<PongEntry> => {
   }
 }
 
-export const checkPong = async() : Promise<Check> => {
-  return api.get<Check>("/healthz")
+export const checkPong = async (): Promise<Check> => {
+  try {
+    return api.get<Check>("/healthz")
+  }
+  catch { 
+    return {status: false} as Check 
+  }
 }
