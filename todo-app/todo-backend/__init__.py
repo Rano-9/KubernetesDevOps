@@ -13,6 +13,7 @@ SHARE_DIR = "/share"
 _thread_lock = Lock()
 _TOGGLE = False
 
+
 def create_app(*args, **kwargs):
     app = Flask(__name__)
     from .db import postgres
@@ -43,33 +44,38 @@ def create_app(*args, **kwargs):
         global _TOGGLE
         with _thread_lock:
             _TOGGLE = not _TOGGLE
-        return (jsonify({"state":_TOGGLE}),200)
+        return (jsonify({"state": _TOGGLE}), 200)
 
     @app.route("/healthz")
     def healthz():
-        print("Got healthz",flush=True)
-        print(f"TOGGLE IS {_TOGGLE}",flush=True)
+        print("Got healthz", flush=True)
+
+        with _thread_lock:
+            toggle_is_on = _TOGGLE
+
+        print(f"TOGGLE IS {toggle_is_on}", flush=True)
+
+        if toggle_is_on:
+            return ("", 500)
         conn = postgres.get_db()
         try:
             with conn.cursor() as curr:
                 curr.execute('SELECT 1')
         except psycopg2.OperationalError:
-            return("",500)
-
-        if _TOGGLE:
-            return("",500)
-        return ("",200)
+            return ("", 500)
+        return ("", 200)
 
     @app.route("/todos", methods=["GET", "POST"])
     def get_todos():
         conn = postgres.get_db()
         if request.method == "POST":
-            print(f"POST request from {request.remote_addr}",flush=True)
+            print(f"POST request from {request.remote_addr}", flush=True)
             todo = request.form.get("todo")
             if todo:
                 if len(todo) > 140:
-                    print("ERROR: TODO longer than 140 characters",flush=True)
-                    print(f"ERROR: tried to add following TODO {str(todo)[:140]}")
+                    print("ERROR: TODO longer than 140 characters", flush=True)
+                    print(
+                        f"ERROR: tried to add following TODO {str(todo)[:140]}")
                     return ("TODO longer than 140 characters", 413)
                 with conn.cursor() as curr:
                     curr.execute(
