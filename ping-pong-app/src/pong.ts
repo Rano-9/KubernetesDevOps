@@ -50,6 +50,7 @@ const get_db = async () => {
       }
       console.log("LOADED COUNTER NUMBER")
       console.log(count)
+      console.log("CONNECTION ESTABLISHED")
     }
     catch (err) {
       client.end()
