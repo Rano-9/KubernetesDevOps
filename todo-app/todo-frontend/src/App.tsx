@@ -26,6 +26,7 @@ function App() {
   async function checkHealth() {
     try {
       const response = await fetch(`${API_URL}/healthz`)
+      console.log(response.ok)
       setHealth((current) => current ?? response.ok)
     } catch (err) {
       console.log(err)
