@@ -17,9 +17,9 @@ const server = http.createServer(async (req, res) => {
     const check = await checkPong()
     console.log(check)
     if (check.status) {
-      res.writeHead(200,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
+      return res.writeHead(200,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
     }
-    res.writeHead(500,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
+    return res.writeHead(500,{ "Content-Type": "application/json" }).end(JSON.stringify(check))
   }
   else if (req.url === "/") {
     console.log("Request started")
