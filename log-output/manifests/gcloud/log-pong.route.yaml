@@ -16,8 +16,8 @@ spec:
       - type: URLRewrite
         urlRewrite:
           path:
-            type: ReplaceFullPath
-            replaceFullPath: /
+            type: ReplacePrefixMatch
+            replacePrefixMatch: /
     backendRefs:
     - name: ping-pong-app-external-svc
       port: 80
