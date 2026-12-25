@@ -43,3 +43,4 @@
 
 ### Chapter 5
 - [4.1](https://github.com/Rano-9/KubernetesDevOps/tree/4.1)
+- [4.2](https://github.com/Rano-9/KubernetesDevOps/tree/4.2)
