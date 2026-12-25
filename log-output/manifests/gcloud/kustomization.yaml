@@ -4,8 +4,3 @@ resources:
 - log-pong.route.yaml
 - service.yaml
 - deployment.yaml
-
-
-images:
-- name: LOGGER/SERVER
-  newName: r4n0/logger-server
