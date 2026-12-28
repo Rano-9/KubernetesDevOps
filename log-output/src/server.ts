@@ -14,6 +14,7 @@ timerRun()
 const server = http.createServer(async (req, res) => {
   if (req.url === "/healthz") {
     const check = await checkPong()
+    console.log(check)
     if (check.status) {
       console.log("ping-pong online")
       return res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(check))
