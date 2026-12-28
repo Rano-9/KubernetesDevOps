@@ -11,12 +11,10 @@ spec:
   strategy:
     canary:
       steps:
-      - setWeight: 50
-      - analysis:
-        templates:
-        - templateName: cpu-usage
-      - pause:
-          duration: 30s
+        - setWeight: 50
+        - analysis:
+            templates:
+              - templateName: cpu-usage
   template:
     metadata:
       labels:
@@ -45,21 +43,21 @@ spec:
             - name: shared-image
               mountPath: "/share/"
           env:
-          - name: PORT
-            value: "3001"
-          - name: LOG_PATH
-            value: "/share/log.txt"
-          - name: PGPASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: postgres-keys
-                key: POSTGRES_PASSWORD
-          - name: PGUSER
-            value: postgres
-          - name: PGHOST
-            value: postgres-svc
-          - name: PGDATABASE
-            value: PING-PONG-DB
+            - name: PORT
+              value: "3001"
+            - name: LOG_PATH
+              value: "/share/log.txt"
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-keys
+                  key: POSTGRES_PASSWORD
+            - name: PGUSER
+              value: postgres
+            - name: PGHOST
+              value: postgres-svc
+            - name: PGDATABASE
+              value: PING-PONG-DB
           readinessProbe:
             httpGet:
               path: /healthz
@@ -69,4 +67,3 @@ spec:
             timeoutSeconds: 3
             successThreshold: 1
             failureThreshold: 3
-          
