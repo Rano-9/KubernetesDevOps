@@ -101,5 +101,5 @@ jobs:
           kustomize edit set image PING-PONG/IMAGE=$IMAGE_TAG
 
           kustomize build . | envsubst | kubectl apply -f -
-          kubectl argo rollouts status $SERVICE
+          kubectl wait rollout/$SERVICE --for=jsonpath='{.status.phase}'=Healthy --timeout=5m
           kubectl get services -o wide
