@@ -1,5 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   namespace: exercises
   name: ping-pong-app
@@ -9,7 +9,14 @@ spec:
     matchLabels:
       app: ping-pong-app
   strategy:
-    type: Recreate
+    canary:
+      steps:
+      - setWeight: 50
+      - analysis:
+        templates:
+        - templateName: cpu-usage
+      - pause:
+          duration: 30s
   template:
     metadata:
       labels:
