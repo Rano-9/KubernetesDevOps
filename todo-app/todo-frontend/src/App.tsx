@@ -4,6 +4,7 @@ import TodoItem from './components/todo'
 export interface Todo {
   id: number
   todo: string
+  done: boolean
 }
 
 const API_URL = import.meta.env.VITE_API_URL || ''
@@ -83,6 +84,23 @@ function App() {
       setTimeout(() => setFlashMessage(null), 3000)
     }
   }
+  const todoDone = async (todo : Todo) => {
+    try {
+    const response = await fetch(`${API_URL}/todos`, {
+      method:"PUT",
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: todo.id,
+        done: !todo.done,
+      })
+    })
+    if (!response.ok) throw new Error("Failed to mark todo done")
+    await fetchTodos()
+    }
+    catch (err) {
+      console.log(err)
+    }
+  }
 
   if (health === null) {
     return (
@@ -149,6 +167,7 @@ function App() {
                       todo={todo}
                       index={index}
                       length={todos.length}
+                      todoDone={todoDone(todo)}
                     />
                   ))}
                 </div>
