@@ -65,9 +65,13 @@ def create_app(*args, **kwargs):
             return (jsonify({"state": _TOGGLE}), 500)
         return (jsonify({"state": _TOGGLE}), 200)
 
-    @app.route("/todos", methods=["GET", "POST"])
+    @app.route("/todos", methods=["GET", "POST","PUT"])
     def get_todos():
         conn = postgres.get_db()
+        if request.method == "PUT":
+            print(f"PUT request from {request.remote_addr}", flush=True)
+            todo = request.json
+            print(todo,flush=True)
         if request.method == "POST":
             print(f"POST request from {request.remote_addr}", flush=True)
             todo = request.form.get("todo")
