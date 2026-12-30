@@ -76,9 +76,7 @@ function App() {
       const data: Todo[] = await response.json()
       setTodos(data)
       setInputValue('')
-      setFlashMessage('Todo added successfully!')
       window.location.reload()
-      setTimeout(() => setFlashMessage(null), 3000)
     } catch (error) {
       console.error('Error adding todo:', error)
       setFlashMessage('Failed to add todo.')
