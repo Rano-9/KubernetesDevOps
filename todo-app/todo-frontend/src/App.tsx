@@ -6,6 +6,10 @@ export interface Todo {
   todo: string
 }
 
+interface Toggle {
+  state: boolean
+}
+
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function App() {
@@ -36,7 +40,6 @@ function App() {
       if (!response.ok) throw new Error('Failed to fetch todos')
       const data: Todo[] = await response.json()
       setTodos(data)
-      window.location.reload()
     } catch (error) {
       setHealth(false)
       console.error('Error fetching todos:', error)
@@ -47,6 +50,7 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/toggle`, { method: "POST" })
       if (!response.ok) throw new Error('Failed to toggle')
+      const data: Toggle = await response.json()
     }
     catch (err) {
       console.log(err)
@@ -73,6 +77,7 @@ function App() {
       setTodos(data)
       setInputValue('')
       setFlashMessage('Todo added successfully!')
+      window.location.reload()
       setTimeout(() => setFlashMessage(null), 3000)
     } catch (error) {
       console.error('Error adding todo:', error)
