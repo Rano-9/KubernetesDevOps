@@ -21,7 +21,7 @@ const TodoItem = ({
                 alignItems: "center",
                 justifyContent: "space-between"
             }}>
-                <p id={String(todo.id)} style={{ textAlign: 'left', }}>
+                <p id={String(todo.id)} style={{ textAlign: 'left', backgroundColor: !todo.done ? "" : "greenyellow" }}>
                     {!todo.done ? todo.todo : <s>{todo.todo}</s>}
                 </p>
                 <button onClick={() => { todoDone(todo) }} disabled={todo.done}>{todo.done ? "Done" : "Mark done"}</button>
