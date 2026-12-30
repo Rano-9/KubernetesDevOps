@@ -50,6 +50,8 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/toggle`, { method: "POST" })
       if (!response.ok) throw new Error('Failed to toggle')
+      window.location.reload()
+
     }
     catch (err) {
       console.log(err)
@@ -75,7 +77,9 @@ function App() {
       const data: Todo[] = await response.json()
       setTodos(data)
       setInputValue('')
-      window.location.reload()
+      setFlashMessage('Todo added successfully!')
+
+      setTimeout(() => setFlashMessage(null), 3000)
     } catch (error) {
       console.error('Error adding todo:', error)
       setFlashMessage('Failed to add todo.')
