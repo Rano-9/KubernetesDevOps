@@ -14,7 +14,6 @@ const API_URL = import.meta.env.VITE_API_URL || ''
 
 function App() {
   const [todos, setTodos] = useState<Todo[]>([])
-  const [toggle, setToggle] = useState(false)
   const [health, setHealth] = useState<boolean | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [flashMessage, setFlashMessage] = useState<string | null>(null)
@@ -53,7 +52,6 @@ function App() {
       const response = await fetch(`${API_URL}/toggle`, { method: "POST" })
       if (!response.ok) throw new Error('Failed to toggle')
       const data: Toggle = await response.json()
-      setToggle(data.state)
     }
     catch (err) {
       console.log(err)
