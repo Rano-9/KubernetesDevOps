@@ -50,7 +50,6 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/toggle`, { method: "POST" })
       if (!response.ok) throw new Error('Failed to toggle')
-      const data: Toggle = await response.json()
     }
     catch (err) {
       console.log(err)
