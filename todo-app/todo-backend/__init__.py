@@ -65,13 +65,22 @@ def create_app(*args, **kwargs):
             return (jsonify({"state": _TOGGLE}), 500)
         return (jsonify({"state": _TOGGLE}), 200)
 
-    @app.route("/todos", methods=["GET", "POST","PUT"])
+    @app.route("/todos", methods=["GET", "POST", "PUT"])
     def get_todos():
         conn = postgres.get_db()
         if request.method == "PUT":
             print(f"PUT request from {request.remote_addr}", flush=True)
             todo = request.json
-            print(todo,flush=True)
+            if todo and isinstance(todo["id"],int) and isinstance(todo["done"],bool):
+                with conn.cursor() as curr:
+                    curr.execute(
+                        'UPDATE Todos set done= %s WHERE id = %s',
+                        (todo["done"],todo["id"])
+                    )
+                    if curr.rowcount == 0:
+                        conn.rollback()
+                        return (jsonify({"error": "Todo not found"}), 404)
+                conn.commit()
         if request.method == "POST":
             print(f"POST request from {request.remote_addr}", flush=True)
             todo = request.form.get("todo")
