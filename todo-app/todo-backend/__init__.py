@@ -99,7 +99,7 @@ def create_app(*args, **kwargs):
                 print("Added todo")
                 print(str(todo))
         with conn.cursor() as curr:
-            curr.execute('SELECT id, todo FROM Todos')
+            curr.execute('SELECT id, todo FROM Todos ORDER BY id ASC')
             rows = [dict(row) for row in curr.fetchall()]
         return (json.dumps(rows, indent=2), 200)
 
