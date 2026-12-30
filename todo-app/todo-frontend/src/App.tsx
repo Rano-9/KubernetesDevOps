@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
+import TodoItem from './components/todo'
 
-interface Todo {
+export interface Todo {
   id: number
   todo: string
 }
@@ -148,12 +149,11 @@ function App() {
                 <div>
                   <hr />
                   {todos.map((todo, index) => (
-                    <div key={todo.id}>
-                      <p id={String(todo.id)} style={{ textAlign: 'left' }}>
-                        {todo.todo}
-                      </p>
-                      {index < todos.length - 1 && <hr />}
-                    </div>
+                    <TodoItem
+                      todo={todo}
+                      index={index}
+                      length={todos.length}
+                    />
                   ))}
                 </div>
               </div>
