@@ -167,7 +167,7 @@ function App() {
                       todo={todo}
                       index={index}
                       length={todos.length}
-                      todoDone={todoDone(todo)}
+                      todoDone={todoDone}
                     />
                   ))}
                 </div>

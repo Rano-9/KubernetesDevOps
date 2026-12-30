@@ -4,7 +4,7 @@ interface TodoComponents {
     length: number
     todo: Todo
     index: number
-    todoDone: Promise<void>
+    todoDone: (todo:Todo) => void
 }
 
 const TodoItem = ({
@@ -19,7 +19,7 @@ const TodoItem = ({
             <p id={String(todo.id)} style={{ textAlign: 'left' }}>
                 {todo.todo}
             </p>
-            <button onClick={async () => {await todoDone}} disabled={todo.done}>{todo.done ? "Done" : "Mark done"}</button>
+            <button onClick={() => {todoDone(todo)}} disabled={todo.done}>{todo.done ? "Done" : "Mark done"}</button>
             {index < length - 1 && <hr />}
         </div>
     )
