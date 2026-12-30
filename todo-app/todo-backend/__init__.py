@@ -101,6 +101,7 @@ def create_app(*args, **kwargs):
         with conn.cursor() as curr:
             curr.execute('SELECT id, todo FROM Todos ORDER BY id ASC')
             rows = [dict(row) for row in curr.fetchall()]
+            print(rows, flush=True)
         return (json.dumps(rows, indent=2), 200)
 
     @app.route("/share/<path:filename>")
