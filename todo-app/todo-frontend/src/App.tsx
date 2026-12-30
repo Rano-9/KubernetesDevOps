@@ -6,10 +6,6 @@ export interface Todo {
   todo: string
 }
 
-interface Toggle {
-  state: boolean
-}
-
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function App() {
